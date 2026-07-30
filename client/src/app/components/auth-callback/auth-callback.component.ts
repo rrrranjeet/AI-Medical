@@ -71,7 +71,7 @@ export class AuthCallbackComponent implements OnInit {
           this.router.navigate(['/dashboard']);
         } catch (error) {
           console.error('OAuth callback error:', error);
-          this.showToast('Login failed. Please try again.', 'error');
+          this.showToast('Login failed. try again.', 'error');
           this.router.navigate(['/login']);
         }
       } else {
