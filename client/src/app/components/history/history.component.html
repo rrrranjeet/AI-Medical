@@ -1,0 +1,189 @@
+<div class="history-container">
+  <!-- Header Section -->
+  <div class="history-header">
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <span class="header-icon">📋</span>
+      </div>
+      <h1>Medical History</h1>
+      <p>Your complete AI-assisted diagnosis records</p>
+    </div>
+    <div class="header-wave"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="history-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-card" *ngFor="let i of [1,2,3]">
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-icon"></div>
+          <div class="skeleton-content">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && (!history || history.length === 0)" class="empty-state">
+      <div class="empty-icon-wrapper">
+        <span class="empty-icon">📭</span>
+      </div>
+      <h3>No Diagnosis History Yet</h3>
+      <p>Run your first AI diagnosis and save it to build your medical history.</p>
+      <button class="btn-primary" routerLink="/diagnosis">
+        <span>🩺</span>
+        Start New Diagnosis
+      </button>
+    </div>
+
+    <!-- History List -->
+    <div *ngIf="!loading && history && history.length > 0" class="history-list">
+      <!-- Stats Summary -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-value">{{ history.length }}</span>
+          <span class="stat-label">Total Diagnoses</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ getHighRiskCount() }}</span>
+          <span class="stat-label">High Risk</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ getLastDiagnosisDays() }}</span>
+          <span class="stat-label">Days Since Last</span>
+        </div>
+      </div>
+
+      <!-- History Cards -->
+      <div *ngFor="let item of history; let i = index" class="history-card" [class.expanded]="expandedIndex === i">
+        <!-- Card Header (Clickable) -->
+        <div class="card-header" (click)="toggleCard(i)">
+          <div class="header-left">
+            <div class="date-badge">
+              <span class="date-day">{{ formatDay(item?.timestamp) }}</span>
+              <span class="date-month">{{ formatMonth(item?.timestamp) }}</span>
+            </div>
+            <div class="diagnosis-info">
+              <h3 class="condition-name">{{ getPrimaryCondition(item) }}</h3>
+              <p class="diagnosis-meta">
+                <span class="meta-item">🕐 {{ formatTime(item?.timestamp) }}</span>
+                <span class="meta-separator">•</span>
+                <span class="meta-item">{{ formatRelativeDate(item?.timestamp) }}</span>
+                <span class="meta-separator">•</span>
+                <span class="meta-item">{{ getSymptomsCount(item) }} symptoms</span>
+              </p>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="risk-badge" [class]="getRiskClass(item)">
+              <span class="risk-icon">{{ getRiskIcon(item) }}</span>
+              <span class="risk-text">{{ getPrimaryProbability(item) }}%</span>
+            </div>
+            <button class="expand-btn" [class.expanded]="expandedIndex === i">
+              <span>▼</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expanded Content -->
+        <div *ngIf="expandedIndex === i" class="card-body">
+          <!-- Symptoms Section -->
+          <div class="section symptoms-section" *ngIf="getSymptoms(item).length > 0">
+            <div class="section-header">
+              <span class="section-icon">🔍</span>
+              <h4>Symptoms Analyzed</h4>
+            </div>
+            <div class="symptoms-grid">
+              <span *ngFor="let symptom of getSymptoms(item)" class="symptom-tag">
+                {{ symptom }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Conditions Section -->
+          <div class="section conditions-section" *ngIf="getConditions(item).length > 0">
+            <div class="section-header">
+              <span class="section-icon">🏥</span>
+              <h4>Diagnosed Conditions</h4>
+            </div>
+            <div class="conditions-list">
+              <div *ngFor="let condition of getConditions(item)" class="condition-item">
+                <div class="condition-header">
+                  <div class="condition-info">
+                    <span class="condition-name">{{ condition?.name || 'Unknown Condition' }}</span>
+                    <span class="condition-desc">{{ condition?.description || 'No description available' }}</span>
+                  </div>
+                  <div class="condition-stats">
+                    <span class="probability-badge" [class]="getConditionRiskClass(condition)">
+                      {{ condition?.probability || 0 }}%
+                    </span>
+                    <span class="severity-badge" [class]="condition?.severity || 'low'">
+                      {{ (condition?.severity || 'low') | titlecase }}
+                    </span>
+                  </div>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="condition?.probability || 0" [class]="getConditionRiskClass(condition)"></div>
+                </div>
+                <!-- Recommendations -->
+                <div class="recommendations" *ngIf="condition?.recommendations?.length > 0">
+                  <div class="rec-item" *ngFor="let rec of condition.recommendations">
+                    <span class="rec-icon">✓</span>
+                    <span class="rec-text">{{ rec }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Assessment -->
+          <div class="section assessment-section">
+            <div class="section-header">
+              <span class="section-icon">📊</span>
+              <h4>Overall Assessment</h4>
+            </div>
+            <div class="assessment-grid">
+              <div class="assessment-item">
+                <span class="assessment-label">Risk Level</span>
+                <span class="assessment-value" [class]="getOverallRisk(item)">
+                  {{ getOverallRisk(item) | titlecase }}
+                </span>
+              </div>
+              <div class="assessment-item">
+                <span class="assessment-label">AI Confidence</span>
+                <span class="assessment-value confidence">
+                  {{ getConfidence(item) }}%
+                </span>
+              </div>
+              <div class="assessment-item">
+                <span class="assessment-label">Report ID</span>
+                <span class="assessment-value report-id">
+                  #{{ getReportId(item) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card-actions">
+            <button class="btn-secondary" (click)="viewDetails(item)">
+              <span>👁️</span>
+              View Full Report
+            </button>
+            <button class="btn-secondary" (click)="downloadReport(item)">
+              <span>📥</span>
+              Download PDF
+            </button>
+            <button class="btn-danger" (click)="deleteDiagnosis(item, i)">
+              <span>🗑️</span>
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

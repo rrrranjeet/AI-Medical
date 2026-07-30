@@ -1,0 +1,280 @@
+<div class="profile-container">
+  <!-- Header Section -->
+  <div class="profile-header">
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <span class="header-icon">👤</span>
+      </div>
+      <h1>My Profile</h1>
+      <p class="header-subtitle">Manage your personal and medical information</p>
+    </div>
+    <div class="header-wave"></div>
+  </div>
+
+  <div class="profile-content">
+    <!-- Profile Card -->
+    <div class="main-card">
+      <!-- Profile Photo Section -->
+      <div class="photo-section">
+        <div class="photo-wrapper">
+          <div class="photo-container" [class.has-photo]="profilePhoto">
+            <img *ngIf="profilePhoto" [src]="profilePhoto" alt="Profile Photo" class="profile-img">
+            <div *ngIf="!profilePhoto" class="photo-placeholder">
+              <span class="placeholder-icon">👤</span>
+              <span class="placeholder-text">Add Photo</span>
+            </div>
+            <div class="photo-overlay">
+              <label class="upload-btn">
+                <span class="btn-icon">📷</span>
+                <span class="btn-text">Change</span>
+                <input type="file" accept="image/*" (change)="onPhotoSelected($event)" hidden>
+              </label>
+            </div>
+          </div>
+          <button *ngIf="profilePhoto" class="remove-photo-btn" (click)="removePhoto()" title="Remove Photo">
+            <span>✕</span>
+          </button>
+        </div>
+        <div class="photo-info">
+          <h3>{{ user?.name || 'User Name' }}</h3>
+          <span class="role-badge" [class.doctor]="user?.isDoctor" [class.patient]="!user?.isDoctor">
+            <span class="role-icon">{{ user?.isDoctor ? '👨‍⚕️' : '🏥' }}</span>
+            {{ user?.isDoctor ? 'Doctor' : 'Patient' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Form Section -->
+      <div class="form-section">
+        <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+          
+          <!-- Personal Information -->
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-icon personal-icon">👤</div>
+              <h3>Personal Information</h3>
+            </div>
+            
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-icon">👤</span>
+                  Full Name
+                </label>
+                <input 
+                  type="text"
+                  class="form-input" 
+                  [class.error]="profileForm.get('name')?.invalid && profileForm.get('name')?.touched"
+                  formControlName="name" 
+                  placeholder="Enter your full name">
+                <span class="error-message" *ngIf="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">
+                  <span class="error-icon">⚠️</span> Name is required
+                </span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-icon">✉️</span>
+                  Email Address
+                </label>
+                <input 
+                  type="email"
+                  class="form-input readonly" 
+                  formControlName="email" 
+                  placeholder="Enter your email"
+                  readonly>
+                <span class="input-hint">Email cannot be changed</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-icon">🎂</span>
+                  Age
+                </label>
+                <input 
+                  type="number"
+                  class="form-input" 
+                  [class.error]="profileForm.get('age')?.invalid && profileForm.get('age')?.touched"
+                  formControlName="age" 
+                  placeholder="Enter your age">
+                <span class="error-message" *ngIf="profileForm.get('age')?.invalid && profileForm.get('age')?.touched">
+                  <span class="error-icon">⚠️</span>
+                  <span *ngIf="profileForm.get('age')?.hasError('min')">Age must be at least 1</span>
+                  <span *ngIf="profileForm.get('age')?.hasError('max')">Age must be less than 150</span>
+                </span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-icon">⚧</span>
+                  Gender
+                </label>
+                <div class="select-wrapper">
+                  <select class="form-select" formControlName="gender">
+                    <option value="">Select gender</option>
+                    <option value="male">👨 Male</option>
+                    <option value="female">👩 Female</option>
+                    <option value="other">⚧ Other</option>
+                    <option value="prefer-not-to-say">🤐 Prefer not to say</option>
+                  </select>
+                  <span class="select-arrow">▼</span>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">
+                  <span class="label-icon">📱</span>
+                  Phone Number
+                </label>
+                <div class="phone-input-wrapper">
+                  <div class="country-select">
+                    <select [(ngModel)]="selectedCountry" [ngModelOptions]="{standalone: true}">
+                      <option *ngFor="let country of countries" [value]="country.code">
+                        {{ country.name }} ({{ country.code }})
+                      </option>
+                    </select>
+                  </div>
+                  <input 
+                    type="tel"
+                    class="form-input phone-input" 
+                    formControlName="phone" 
+                    placeholder="Enter phone number">
+                </div>
+                <span class="error-message" *ngIf="phoneErrorMessage">
+                  <span class="error-icon">⚠️</span> {{ phoneErrorMessage }}
+                </span>
+                <span class="input-hint" *ngIf="!phoneErrorMessage">Enter valid number for selected country</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Medical Information -->
+          <div class="section-card medical-card">
+            <div class="section-header">
+              <div class="section-icon medical-icon">🏥</div>
+              <h3>Medical Information</h3>
+              <span class="medical-badge">Confidential</span>
+            </div>
+            
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label class="form-label">
+                  <span class="label-icon">📋</span>
+                  Medical History
+                </label>
+                <textarea 
+                  class="form-textarea" 
+                  formControlName="medicalHistory" 
+                  placeholder="Enter your medical history (e.g., Diabetes, Hypertension, Asthma)"
+                  rows="3"></textarea>
+                <span class="input-hint">Separate multiple conditions with commas</span>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">
+                  <span class="label-icon">⚠️</span>
+                  Allergies
+                </label>
+                <textarea 
+                  class="form-textarea" 
+                  formControlName="allergies" 
+                  placeholder="Enter your allergies (e.g., Penicillin, Peanuts, Latex)"
+                  rows="2"></textarea>
+                <span class="input-hint">Separate multiple allergies with commas</span>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">
+                  <span class="label-icon">💊</span>
+                  Current Medications
+                </label>
+                <textarea 
+                  class="form-textarea" 
+                  formControlName="currentMedications" 
+                  placeholder="Enter your current medications (e.g., Metformin 500mg, Lisinopril 10mg)"
+                  rows="2"></textarea>
+                <span class="input-hint">Include dosage if known</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-section">
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="profileForm.invalid || saving || !isPhoneValid">
+              <span class="btn-spinner" *ngIf="saving"></span>
+              <span class="btn-icon" *ngIf="!saving">💾</span>
+              <span>{{ saving ? 'Saving...' : 'Save Changes' }}</span>
+            </button>
+            
+            <button 
+              type="button" 
+              class="btn btn-secondary"
+              (click)="resetForm()">
+              <span class="btn-icon">↩️</span>
+              <span>Reset</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Account Info Sidebar -->
+    <div class="sidebar">
+      <div class="info-card">
+        <div class="info-header">
+          <span class="info-icon">📊</span>
+          <h4>Account Statistics</h4>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-label">Account Type</span>
+          <span class="info-value" [class.doctor]="user?.isDoctor" [class.patient]="!user?.isDoctor">
+            {{ user?.isDoctor ? '👨‍⚕️ Doctor' : '🏥 Patient' }}
+          </span>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-label">Member Since</span>
+          <span class="info-value">{{ formatDate(user?.createdAt) }}</span>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-label">Last Updated</span>
+          <span class="info-value">{{ formatDate(lastUpdated) }}</span>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-label">Profile Status</span>
+          <span class="info-value status-active">✅ Active</span>
+        </div>
+      </div>
+
+      <div class="info-card security-card">
+        <div class="info-header">
+          <span class="info-icon">🔒</span>
+          <h4>Security</h4>
+        </div>
+        <p class="security-text">Your medical information is encrypted and secure.</p>
+        <div class="security-badges">
+          <span class="badge">🔐 SSL</span>
+          <span class="badge">🛡️ HIPAA</span>
+          <span class="badge">✓ Verified</span>
+        </div>
+      </div>
+
+      <div class="info-card help-card">
+        <div class="info-header">
+          <span class="info-icon">❓</span>
+          <h4>Need Help?</h4>
+        </div>
+        <p class="help-text">Contact support for assistance with your profile.</p>
+        <a href="mailto:support@medicalapp.com" class="help-link">
+          <span>📧</span> support@medicalapp.com
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

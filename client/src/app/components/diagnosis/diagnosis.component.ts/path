@@ -1,0 +1,362 @@
+import { Component, OnInit } from '@angular/core';
+import { DiagnosisService, DiagnosisResult, MedicalAdvice } from '../../services/diagnosis.service';
+import { PatientService } from '../../services/patient.service';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-diagnosis',
+  template: `
+    <div class="diagnosis-page">
+      <!-- Header -->
+      <header class="page-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <span class="custom-icon">medical_services</span>
+          </div>
+          <div class="header-text">
+            <h1>{{ 'diagnosis.aiMedicalDiagnosis' | translate }}</h1>
+            <p>{{ 'diagnosis.clinicalGradeAnalysis' | translate }}</p>
+          </div>
+      </header>
+
+      <!-- Symptom Selection -->
+      <section class="content-section" *ngIf="!diagnosisResult">
+        <div class="section-card">
+          <div class="section-header-row">
+            <h2>{{ 'diagnosis.reportedSymptoms' | translate }}</h2>
+            <span class="symptom-count">{{ selectedSymptoms.length }} {{ 'diagnosis.symptomsSelected' | translate }}</span>
+          </div>
+
+          <div class="symptom-categories">
+            <div class="category-group" *ngFor="let category of symptomCategories">
+              <h3 class="category-title">{{ getCategoryTranslationKey(category) | translate }}</h3>
+              <div class="symptom-grid">
+                <label *ngFor="let symptom of getSymptomsByCategory(category)" class="symptom-option">
+                  <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                  <span class="checkbox-custom"></span>
+                  <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                  <span class="symptom-label">{{ symptom }}</span>
+                </label>
+              </div>
+          </div>
+
+          <!-- Selected Summary -->
+          <div *ngIf="selectedSymptoms.length > 0" class="selected-summary">
+            <div class="selected-chips">
+              <span *ngFor="let symptom of selectedSymptoms" class="symptom-chip">
+                <span class="chip-icon">{{ getSymptomIcon(symptom) }}</span>
+                {{ symptom }}
+                <button type="button" class="chip-remove" (click)="removeSymptom(symptom)">×</button>
+              </span>
+            </div>
+            <div class="selected-actions">
+              <button class="btn-text" (click)="clearAllSymptoms()">{{ 'diagnosis.clearAll' | translate }}</button>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+          <button class="btn-primary" (click)="getDiagnosis()" [disabled]="selectedSymptoms.length === 0 || loading">
+            <span *ngIf="loading" class="spinner-sm"></span>
+            <span *ngIf="!loading">{{ 'diagnosis.generateClinicalReport' | translate }}</span>
+            <span *ngIf="loading">{{ 'diagnosis.analyzing' | translate }}</span>
+          </button>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="loading-overlay">
+          <div class="loading-card">
+            <div class="analysis-animation">
+              <div class="pulse-ring"></div>
+              <span class="custom-icon-xl">smart_toy</span>
+            </div>
+            <h3>{{ 'diagnosis.aiAnalysisProgress' | translate }}</h3>
+            <p>{{ 'diagnosis.processingSymptoms' | translate:{count: selectedSymptoms.length} }}</p>
+          </div>
+      </section>
+
+      <!-- Results -->
+      <div *ngIf="diagnosisResult" class="results-view">
+        <header class="clinical-report-header">
+          <div class="report-document">
+            <div class="report-seal">
+              <span class="seal-icon custom-icon">verified</span>
+              <span class="seal-text">{{ 'diagnosis.aiVerified' | translate }}</span>
+            </div>
+            <h1>{{ 'diagnosis.clinicalDiagnosisReport' | translate }}</h1>
+            <p class="report-subtitle">{{ 'diagnosis.aiAssistedAnalysis' | translate }}</p>
+            <div class="report-meta">
+              <span>{{ 'diagnosis.reportId' | translate }}: DX-{{ now | date:'yyyyMMdd' }}</span>
+              <span>{{ 'diagnosis.analysisDate' | translate }}: {{ now | date:'MMM d, y' }}</span>
+              <span>{{ 'diagnosis.symptomsAnalyzed' | translate }}: {{ selectedSymptoms.length }}</span>
+            </div>
+
+          <div class="executive-summary">
+            <div class="summary-metric">
+              <span class="metric-icon custom-icon">{{ getRiskIcon() }}</span>
+              <div>
+                <span class="status-label">{{ 'diagnosis.riskClassification' | translate }}</span>
+                <span class="status-value risk-{{ overallRisk }}">{{ overallRisk | titlecase }}</span>
+              </div>
+            <div class="summary-metric">
+              <span class="metric-icon custom-icon">psychology</span>
+              <div>
+                <span class="status-label">{{ 'diagnosis.aiConfidence' | translate }}</span>
+                <span class="status-value">{{ getConfidencePercent() }}%</span>
+              </div>
+            <div class="summary-metric">
+              <span class="metric-icon custom-icon">assignment</span>
+              <div>
+                <span class="status-label">{{ 'diagnosis.conditionsFound' | translate }}</span>
+                <span class="status-value">{{ diagnosisResult.conditions.length }}</span>
+              </div>
+          </div>
+        </header>
+
+        <!-- Conditions -->
+        <section class="report-section">
+          <h2>{{ 'diagnosis.diagnosticFindings' | translate }}</h2>
+          <p>{{ 'diagnosis.conditionsRankedByProbability' | translate }}</p>
+          
+          <div *ngFor="let condition of diagnosisResult.conditions" class="condition-report">
+            <div class="finding-header">
+              <div>
+                <span class="finding-name">{{ condition.name }}</span>
+                <span class="finding-badge risk-{{ condition.severity }}">{{ condition.severity | titlecase }} Risk</span>
+              </div>
+              <div class="probability-display">
+                <span class="probability-value">{{ condition.probability }}%</span>
+                <span>{{ 'diagnosis.probabilityMatch' | translate }}</span>
+              </div>
+            <div class="probability-bar"><div class="fill" [style.width.%]="condition.probability"></div>
+            <div class="clinical-description">
+              <h4>{{ 'diagnosis.clinicalOverview' | translate }}</h4>
+              <p>{{ condition.description }}</p>
+            </div>
+            <div class="clinical-protocol">
+              <h4>{{ 'diagnosis.recommendedClinicalActions' | translate }}</h4>
+              <ol><li *ngFor="let rec of condition.recommendations">{{ rec }}</li></ol>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="clinical-actions">
+          <h3>{{ 'diagnosis.reportActions' | translate }}</h3>
+          <div class="action-row">
+            <button class="clinical-action primary-action" (click)="saveDiagnosis()" [disabled]="saving">
+              <span class="action-title">{{ 'diagnosis.saveToMedicalHistory' | translate }}</span>
+              <span class="action-desc">{{ 'diagnosis.storePermanently' | translate }}</span>
+            </button>
+            <button class="clinical-action secondary-action" (click)="copySummary()">
+              <span class="action-title">{{ 'diagnosis.copyClinicalSummary' | translate }}</span>
+              <span class="action-desc">{{ 'diagnosis.exportSummary' | translate }}</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="report-footer">
+          <p>{{ 'diagnosis.disclaimer' | translate }}</p>
+        </footer>
+      </div>
+  `,
+  styles: [`
+    .diagnosis-page { min-height: 100vh; background: linear-gradient(145deg, #F0FDFA 0%, #CCFBF1 100%); padding: 24px; font-family: 'Inter', sans-serif; }
+    .page-header { text-align: center; padding: 40px; background: linear-gradient(135deg, #0E7490, #0891B2); border-radius: 24px; margin-bottom: 24px; }
+    .header-content { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .header-icon { width: 72px; height: 72px; background: rgba(255,255,255,0.2); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+    .header-icon .custom-icon { font-size: 36px; color: white; }
+    .header-text h1 { font-size: 28px; color: white; margin: 0; }
+    .header-text p { font-size: 15px; color: rgba(255,255,255,0.9); margin: 0; }
+    .section-card { background: white; border-radius: 24px; padding: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .section-header-row { display: flex; justify-content: space-between; margin-bottom: 20px; }
+    .section-header-row h2 { font-size: 18px; margin: 0; }
+    .symptom-count { background: linear-gradient(135deg, #0E7490, #0891B2); color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .category-group { margin-bottom: 24px; }
+    .category-title { font-size: 12px; color: #0E7490; text-transform: uppercase; margin-bottom: 12px; font-weight: 600; }
+    .symptom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .symptom-option { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #F0FDFA; border: 1px solid #A7F3D0; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+    .symptom-option:hover { background: #0E7490; color: white; }
+    .symptom-option input { display: none; }
+    .checkbox-custom { width: 20px; height: 20px; border: 2px solid #0E7490; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+    .symptom-option input:checked + .checkbox-custom { background: #0E7490; }
+    .symptom-option input:checked + .checkbox-custom::after { content: '✓'; color: white; font-size: 12px; }
+    .symptom-icon { font-size: 18px; }
+    .symptom-label { font-size: 14px; }
+    .selected-summary { margin-top: 20px; padding-top: 20px; border-top: 1px solid #F3F4F6; }
+    .selected-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .symptom-chip { display: flex; align-items: center; gap: 6px; padding: 8px 14px; background: #F0FDFA; border: 1px solid #A7F3D0; border-radius: 20px; font-size: 13px; color: #0E7490; }
+    .chip-remove { background: none; border: none; cursor: pointer; font-size: 16px; color: #0E7490; }
+    .selected-actions { text-align: right; }
+    .btn-text { background: none; border: none; color: #0E7490; cursor: pointer; font-weight: 600; }
+    .action-bar { text-align: center; margin-bottom: 24px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 10px; padding: 16px 40px; background: linear-gradient(135deg, #0E7490, #0891B2); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .loading-overlay { text-align: center; padding: 40px; }
+    .loading-card { display: inline-block; padding: 48px; background: white; border-radius: 24px; }
+    .analysis-animation { position: relative; width: 64px; height: 64px; margin: 0 auto 20px; }
+    .pulse-ring { position: absolute; width: 100%; height: 100%; border: 2px solid #A7F3D0; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+    .custom-icon-xl { font-size: 32px; color: #0E7490; position: relative; z-index: 1; }
+    .results-view { max-width: 900px; margin: 0 auto; }
+    .clinical-report-header { background: white; border-radius: 24px; padding: 28px; margin-bottom: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+    .report-document { text-align: center; padding-bottom: 24px; border-bottom: 1px solid #F3F4F6; margin-bottom: 24px; }
+    .report-seal { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: #F0FDFA; border-radius: 24px; margin-bottom: 16px; }
+    .seal-icon { color: #0E7490; }
+    .seal-text { font-size: 12px; font-weight: 700; color: #0E7490; letter-spacing: 0.1em; }
+    .report-document h1 { font-size: 24px; margin: 0 0 8px; }
+    .report-subtitle { color: #6B7280; margin: 0 0 20px; }
+    .report-meta { display: flex; justify-content: center; gap: 32px; font-size: 13px; color: #6B7280; }
+    .executive-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .summary-metric { display: flex; align-items: center; gap: 14px; padding: 20px; background: #F0FDFA; border-radius: 16px; }
+    .metric-icon { font-size: 24px; padding: 12px; background: linear-gradient(135deg, #0E7490, #0891B2); border-radius: 12px; color: white; }
+    .status-label { display: block; font-size: 11px; color: #6B7280; text-transform: uppercase; }
+    .status-value { font-size: 22px; font-weight: 700; }
+    .status-value.risk-low { color: #059669; }
+    .status-value.risk-medium { color: #D97706; }
+    .status-value.risk-high { color: #DC2626; }
+    .report-section { background: white; border-radius: 24px; padding: 28px; margin-bottom: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+    .report-section h2 { font-size: 20px; margin: 0 0 8px; }
+    .report-section > p { color: #6B7280; margin: 0 0 24px; }
+    .condition-report { padding: 24px; background: #F9FAFB; border-radius: 16px; margin-bottom: 16px; }
+    .finding-header { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .finding-name { font-size: 18px; font-weight: 700; margin-right: 12px; }
+    .finding-badge { display: inline-block; padding: 4px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; }
+    .finding-badge.risk-low { background: #D1FAE5; color: #047857; }
+    .finding-badge.risk-medium { background: #FEF3C7; color: #B45309; }
+    .finding-badge.risk-high { background: #FEE2E2; color: #B91C1C; }
+    .probability-display { text-align: right; }
+    .probability-value { font-size: 28px; font-weight: 800; }
+    .probability-bar { height: 8px; background: #E5E7EB; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+    .probability-bar .fill { height: 100%; background: linear-gradient(90deg, #0E7490, #0891B2); border-radius: 4px; }
+    .clinical-description { margin-bottom: 20px; }
+    .clinical-description h4 { font-size: 13px; color: #0E7490; text-transform: uppercase; margin: 0 0 8px; }
+    .clinical-description p { color: #4B5563; line-height: 1.6; margin: 0; }
+    .clinical-protocol { background: #F0FDFA; border-radius: 12px; padding: 20px; }
+    .clinical-protocol h4 { font-size: 13px; color: #0E7490; text-transform: uppercase; margin: 0 0 12px; }
+    .clinical-protocol ol { margin: 0; padding-left: 20px; }
+    .clinical-protocol li { color: #374151; margin-bottom: 8px; line-height: 1.5; }
+    .clinical-actions { background: white; border-radius: 24px; padding: 28px; margin-bottom: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+    .clinical-actions h3 { font-size: 15px; color: #6B7280; text-transform: uppercase; margin: 0 0 20px; }
+    .action-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    .clinical-action { display: flex; flex-direction: column; padding: 20px; border-radius: 16px; cursor: pointer; transition: all 0.2s; }
+    .clinical-action.primary-action { background: linear-gradient(135deg, #0E7490, #0891B2); color: white; border: none; }
+    .clinical-action.secondary-action { background: #F9FAFB; border: 1px solid #E5E7EB; }
+    .action-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .action-desc { font-size: 13px; opacity: 0.8; }
+    .report-footer { text-align: center; padding: 20px; color: #6B7280; font-size: 13px; }
+    .spinner-sm { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  `]
+})
+export class DiagnosisComponent implements OnInit {
+  symptoms: string[] = [];
+  selectedSymptoms: string[] = [];
+  symptomCategories: string[] = [];
+  diagnosisResult: DiagnosisResult | null = null;
+  medicalAdvice: MedicalAdvice[] | null = null;
+  loading = false;
+  saving = false;
+  diagnosisSaved = false;
+  toastShown = false;
+  toastTimeout: any = null;
+  overallRisk: 'low' | 'medium' | 'high' | 'critical' = 'low';
+  confidence: 'low' | 'medium' | 'high' = 'low';
+  now = Date.now();
+  
+  private fallbackSymptoms: string[] = ['Fever','Fatigue','Headache','Nausea','Vomiting','Dizziness','Cough','Shortness of breath','Chest pain','Sore throat','Palpitations','Abdominal pain','Diarrhea','Rash','Blurred vision'];
+
+  constructor(private diagnosisService: DiagnosisService, private patientService: PatientService, private authService: AuthService) {}
+
+  ngOnInit(): void { this.loadSymptoms(); }
+
+  loadSymptoms(): void {
+    this.diagnosisService.getSymptoms().subscribe({
+      next: (symptoms) => { this.symptoms = symptoms; this.symptomCategories = Object.keys(this.diagnosisService.categorizeSymptoms(symptoms)); },
+      error: () => { this.symptoms = this.fallbackSymptoms; this.symptomCategories = ['General','Respiratory','Cardiovascular','Gastrointestinal','Skin','Eye']; }
+    });
+  }
+
+  getSymptomsByCategory(category: string): string[] {
+    const categorized = this.diagnosisService.categorizeSymptoms(this.symptoms);
+    return categorized[category] || [];
+  }
+
+  getCategoryTranslationKey(category: string): string {
+    const keyMap: {[key: string]: string} = {
+      'General': 'diagnosis.symptomCategories.general',
+      'Respiratory': 'diagnosis.symptomCategories.respiratory',
+      'Cardiovascular': 'diagnosis.symptomCategories.cardiovascular',
+      'Gastrointestinal': 'diagnosis.symptomCategories.gastrointestinal',
+      'Neurological': 'diagnosis.symptomCategories.neurological',
+      'Skin': 'diagnosis.symptomCategories.skin',
+      'Eye': 'diagnosis.symptomCategories.eye',
+      'Ear': 'diagnosis.symptomCategories.ear',
+      'Urinary': 'diagnosis.symptomCategories.urinary',
+      'Reproductive': 'diagnosis.symptomCategories.reproductive'
+    };
+    return keyMap[category] || category;
+  }
+
+  toggleSymptom(symptom: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    if (checked && !this.selectedSymptoms.includes(symptom)) { this.selectedSymptoms.push(symptom); }
+    else if (!checked) { this.selectedSymptoms = this.selectedSymptoms.filter(s => s !== symptom); }
+  }
+
+  removeSymptom(symptom: string): void { this.selectedSymptoms = this.selectedSymptoms.filter(s => s !== symptom); }
+  clearAllSymptoms(): void { this.selectedSymptoms = []; }
+
+  getDiagnosis(): void {
+    if (this.selectedSymptoms.length === 0) { this.showToast('Please select at least one symptom'); return; }
+    this.loading = true;
+    const user = this.authService.currentUserValue;
+    this.diagnosisService.getDiagnosis(this.selectedSymptoms, user?.age || 30, user?.gender || 'unknown').subscribe({
+      next: (result) => { this.diagnosisResult = result; this.overallRisk = (result.severity || 'low') as any; this.loading = false; },
+      error: () => { this.loading = false; this.showToast('Failed to get diagnosis'); }
+    });
+  }
+
+  saveDiagnosis(): void {
+    if (!this.diagnosisResult || this.saving || this.diagnosisSaved) { return; }
+    this.saving = true;
+    this.diagnosisService.saveDiagnosis(this.selectedSymptoms, this.diagnosisResult).subscribe({
+      next: (response: any) => { this.saving = false; if (response?.success) { this.diagnosisSaved = true; this.showToast('Diagnosis saved to medical history'); } },
+      error: () => { this.saving = false; this.showToast('Failed to save diagnosis'); }
+    });
+  }
+
+  resetDiagnosis(): void { this.diagnosisResult = null; this.selectedSymptoms = []; this.diagnosisSaved = false; }
+  copySummary(): void {
+    if (!this.diagnosisResult) return;
+    const top = this.diagnosisResult.conditions[0];
+    navigator.clipboard.writeText(`Diagnosis: ${top?.name} (${top?.probability}%)\nRisk: ${this.overallRisk}`).then(() => this.showToast('Summary copied'));
+  }
+
+  getConfidencePercent(): number { return { 'low': 40, 'medium': 65, 'high': 90 }[this.confidence] || 50; }
+  getRiskIcon(): string { return { 'low': 'check_circle', 'medium': 'warning', 'high': 'error', 'critical': 'dangerous' }[this.overallRisk] || 'help'; }
+  getSymptomIcon(symptom: string): string {
+    const icons: {[key: string]: string} = {
+      'Fever': '🔥', 'Fatigue': '💤', 'Headache': '🤕', 'Nausea': '🤢', 'Vomiting': '🤮', 'Dizziness': '💫',
+      'Cough': '😷', 'Shortness of breath': '🌬️', 'Chest pain': '💓', 'Sore throat': '🗣️', 'Palpitations': '💗',
+      'Abdominal pain': '🩺', 'Diarrhea': '💨', 'Rash': '🔴', 'Blurred vision': '👓'
+    };
+    return icons[symptom] || '📋';
+  }
+
+  private showToast(message: string): void {
+    const container = document.querySelector('.toast-container') || this.createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = 'custom-toast';
+    toast.innerHTML = `<span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+  }
+
+  private createToastContainer(): HTMLElement {
+    const container = document.createElement('div');
+    container.className = 'toast-container';
+    container.style.cssText = 'position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px;';
+    document.body.appendChild(container);
+    return container;
+  }
+}

@@ -1,0 +1,23 @@
+@echo off
+echo Starting AI Medical Diagnosis Application...
+
+echo Installing backend dependencies...
+npm install
+
+echo Installing frontend dependencies...
+cd client
+npm install
+cd ..
+
+echo Starting backend server...
+start cmd /k "npm run dev"
+
+echo Starting frontend development server...
+start cmd /k "cd client && npm start"
+
+echo Application starting...
+echo Backend: http://localhost:5000
+echo Frontend: http://localhost:4200
+echo.
+echo Press any key to exit...
+pause 

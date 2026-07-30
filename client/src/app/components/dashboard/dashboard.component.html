@@ -1,0 +1,338 @@
+<!-- ==========================================================================
+     Medical SaaS Dashboard - Premium Enterprise Redesign
+     Custom CSS Design System (No Material Dependencies)
+     ========================================================================== -->
+<div class="dashboard-container">
+  
+  <!-- Header Section -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-greeting">
+        <div class="greeting-icon-wrapper">
+          <span class="greeting-emoji">👋</span>
+        </div>
+        <div class="greeting-text-group">
+          <h1 class="greeting-title">
+            <ng-container *ngIf="greeting === 'morning'">{{ 'dashboard.greetingMorning' | translate }}</ng-container>
+            <ng-container *ngIf="greeting === 'afternoon'">{{ 'dashboard.greetingAfternoon' | translate }}</ng-container>
+            <ng-container *ngIf="greeting === 'evening'">{{ 'dashboard.greetingEvening' | translate }}</ng-container>
+            , {{ currentUser?.name || 'User' }}
+          </h1>
+          <p class="greeting-subtitle">{{ 'dashboard.healthOverview' | translate }}</p>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="date-badge">
+          <span class="custom-icon date-icon">calendar_today</span>
+          <span class="date-text">{{ currentDate | date:'EEEE, MMMM d, y' }}</span>
+        </div>
+        <div class="status-badge online">
+          <span class="status-dot"></span>
+          <span class="status-text">{{ 'dashboard.active' | translate }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI Cards Grid -->
+  <section class="kpi-section">
+    <div class="section-background">
+      <div class="kpi-grid">
+      
+      <!-- Total Patients Card -->
+      <div class="kpi-card patients-card">
+        <div class="kpi-card-header">
+          <div class="kpi-icon-circle patients-icon">
+            <span class="custom-icon">people_outline</span>
+          </div>
+          <div class="kpi-trend-badge positive">
+            <span class="custom-icon">trending_up</span>
+            <span>+12%</span>
+          </div>
+        </div>
+        <div class="kpi-card-body">
+          <span class="kpi-label">{{ 'dashboard.totalPatients' | translate }}</span>
+          <span class="kpi-value">1,248</span>
+          <span class="kpi-meta">{{ 'dashboard.activeThisMonth' | translate }}</span>
+        </div>
+        <div class="kpi-card-footer">
+          <div class="mini-progress">
+            <div class="mini-progress-bar" style="width: 78%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnoses This Month Card -->
+      <div class="kpi-card diagnoses-card">
+        <div class="kpi-card-header">
+          <div class="kpi-icon-circle diagnoses-icon">
+            <span class="custom-icon">medical_services</span>
+          </div>
+          <div class="kpi-trend-badge positive">
+            <span class="custom-icon">trending_up</span>
+            <span>+8%</span>
+          </div>
+        </div>
+        <div class="kpi-card-body">
+          <span class="kpi-label">{{ 'dashboard.diagnosesThisMonth' | translate }}</span>
+          <span class="kpi-value">87</span>
+          <span class="kpi-meta">{{ 'dashboard.vsLastMonth' | translate }}</span>
+        </div>
+        <div class="kpi-card-footer">
+          <div class="mini-progress">
+            <div class="mini-progress-bar diagnoses" style="width: 65%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Accuracy Rate Card -->
+      <div class="kpi-card accuracy-card">
+        <div class="kpi-card-header">
+          <div class="kpi-icon-circle accuracy-icon">
+            <span class="custom-icon">psychology</span>
+          </div>
+          <div class="kpi-trend-badge neutral">
+            <span class="custom-icon">remove</span>
+            <span>0%</span>
+          </div>
+        </div>
+        <div class="kpi-card-body">
+          <span class="kpi-label">{{ 'dashboard.aiAccuracyRate' | translate }}</span>
+          <span class="kpi-value">94.7%</span>
+          <span class="kpi-meta">{{ 'dashboard.modelConfidence' | translate }}</span>
+        </div>
+        <div class="kpi-card-footer">
+          <div class="accuracy-bar-wrapper">
+            <div class="accuracy-bar">
+              <div class="accuracy-fill" style="width: 94.7%"></div>
+            </div>
+            <span class="accuracy-label">94.7%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Status Card -->
+      <div class="kpi-card risk-card">
+        <div class="kpi-card-header">
+          <div class="kpi-icon-circle risk-icon">
+            <span class="custom-icon">shield</span>
+          </div>
+        </div>
+        <div class="kpi-card-body">
+          <span class="kpi-label">{{ 'dashboard.riskStatus' | translate }}</span>
+          <span class="kpi-value risk-low-text">{{ 'dashboard.riskLow' | translate }}</span>
+          <div class="risk-breakdown">
+            <span class="risk-badge low">{{ 'dashboard.riskLow' | translate }}: 72%</span>
+            <span class="risk-badge medium">{{ 'dashboard.riskMedium' | translate }}: 21%</span>
+            <span class="risk-badge high">{{ 'dashboard.riskHigh' | translate }}: 7%</span>
+          </div>
+        </div>
+        <div class="kpi-card-footer">
+          <div class="risk-visual">
+            <div class="risk-bar">
+              <div class="risk-segment low" style="width: 72%"></div>
+              <div class="risk-segment medium" style="width: 21%"></div>
+              <div class="risk-segment high" style="width: 7%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <div class="main-grid">
+    
+    <!-- Quick Actions Section -->
+    <section class="quick-actions-section">
+      <div class="section-card section-background">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <span class="custom-icon">bolt</span>
+          </div>
+          <div class="section-title-group">
+            <h2 class="section-title">{{ 'dashboard.quickActions' | translate }}</h2>
+            <p class="section-subtitle">{{ 'dashboard.commonTasks' | translate }}</p>
+          </div>
+        </div>
+        
+        <div class="action-buttons-grid">
+          <!-- New Diagnosis -->
+          <a routerLink="/diagnosis" class="action-button primary-action">
+            <div class="action-content">
+              <div class="action-icon-wrapper">
+                <span class="custom-icon action-icon">healing</span>
+              </div>
+              <div class="action-text-group">
+                <span class="action-title">{{ 'diagnosis.newDiagnosis' | translate }}</span>
+                <span class="action-subtitle">{{ 'dashboard.startAiAnalysis' | translate }}</span>
+              </div>
+            </div>
+            <span class="action-arrow">→</span>
+          </a>
+          
+          <!-- View History -->
+          <a routerLink="/history" class="action-button secondary-action">
+            <div class="action-content">
+              <div class="action-icon-wrapper secondary">
+                <span class="custom-icon action-icon">history</span>
+              </div>
+              <div class="action-text-group">
+                <span class="action-title">{{ 'history.title' | translate }}</span>
+                <span class="action-subtitle">{{ 'dashboard.browsePastDiagnoses' | translate }}</span>
+              </div>
+            </div>
+            <span class="action-arrow">→</span>
+          </a>
+          
+          <!-- Update Profile -->
+          <a routerLink="/profile" class="action-button tertiary-action">
+            <div class="action-content">
+              <div class="action-icon-wrapper tertiary">
+                <span class="custom-icon action-icon">person</span>
+              </div>
+              <div class="action-text-group">
+                <span class="action-title">{{ 'dashboard.updateProfile' | translate }}</span>
+                <span class="action-subtitle">{{ 'dashboard.manageSettings' | translate }}</span>
+              </div>
+            </div>
+            <span class="action-arrow">→</span>
+          </a>
+          
+          <!-- Additional Quick Actions -->
+          <div class="additional-actions">
+            <button class="quick-icon-btn" title="{{ 'app.notifications' | translate }}">
+              <span class="custom-icon">notifications</span>
+            </button>
+            <button class="quick-icon-btn" title="{{ 'app.settings' | translate }}">
+              <span class="custom-icon">settings</span>
+            </button>
+            <button class="quick-icon-btn" title="{{ 'app.help' | translate }}">
+              <span class="custom-icon">help_outline</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Health Summary Section -->
+    <section class="health-summary-section">
+      <div class="section-card section-background">
+        <div class="section-header">
+          <div class="section-icon-wrapper health">
+            <span class="custom-icon">health_and_safety</span>
+          </div>
+          <div class="section-title-group">
+            <h2 class="section-title">{{ 'dashboard.healthSummary' | translate }}</h2>
+            <p class="section-subtitle">{{ 'dashboard.diagnosticOverview' | translate }}</p>
+          </div>
+        </div>
+        
+        <div class="summary-stats-grid">
+          <!-- Total Diagnoses -->
+          <div class="stat-item">
+            <div class="stat-icon-wrapper">
+              <span class="custom-icon">assignment</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-header">
+                <span class="stat-label">{{ 'dashboard.totalDiagnoses' | translate }}</span>
+                <span class="stat-value">12</span>
+              </div>
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar">
+                  <div class="progress-fill diagnoses" style="width: 75%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- This Month -->
+          <div class="stat-item">
+            <div class="stat-icon-wrapper blue">
+              <span class="custom-icon">date_range</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-header">
+                <span class="stat-label">{{ 'dashboard.thisMonth' | translate }}</span>
+                <span class="stat-value">3</span>
+              </div>
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar">
+                  <div class="progress-fill month" style="width: 30%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Avg Severity -->
+          <div class="stat-item">
+            <div class="stat-icon-wrapper green">
+              <span class="custom-icon">trending_down</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-header">
+                <span class="stat-label">{{ 'dashboard.avgSeverity' | translate }}</span>
+                <span class="stat-value severity-low">{{ 'dashboard.riskLow' | translate }}</span>
+              </div>
+              <div class="severity-indicator">
+                <div class="severity-dot active"></div>
+                <div class="severity-dot"></div>
+                <div class="severity-dot"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Last Check -->
+          <div class="stat-item">
+            <div class="stat-icon-wrapper teal">
+              <span class="custom-icon">schedule</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-header">
+                <span class="stat-label">{{ 'dashboard.lastCheck' | translate }}</span>
+                <span class="stat-value">Today, 9:30 AM</span>
+              </div>
+              <div class="status-chip recent">
+                <span class="custom-icon">check_circle</span>
+                <span>{{ 'dashboard.recent' | translate }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Skeleton Loaders UI (Visual Only - for loading states) -->
+  <section class="skeleton-section">
+    <div class="skeleton-grid">
+      <div class="skeleton-card">
+        <div class="skeleton skeleton-icon"></div>
+        <div class="skeleton skeleton-text short"></div>
+        <div class="skeleton skeleton-text long"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="skeleton skeleton-icon"></div>
+        <div class="skeleton skeleton-text short"></div>
+        <div class="skeleton skeleton-text long"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="skeleton skeleton-icon"></div>
+        <div class="skeleton skeleton-text short"></div>
+        <div class="skeleton skeleton-text long"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="skeleton skeleton-icon"></div>
+        <div class="skeleton skeleton-text short"></div>
+        <div class="skeleton skeleton-text long"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+

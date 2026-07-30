@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Angular Material Theme Customization - Premium Medical SaaS
+   Apple + Stripe + Notion Inspired
+   ========================================================================== */
+
+/* 
+ * Premium color overrides for Angular Material components
+ * Primary: Teal (#0D9488) - Professional, trustworthy, health-focused
+ * Secondary: Medical Blue (#3B82F6) - Technology, AI, modern
+ * Error: Red (#EF4444) - Alerts, warnings
+ */
+
+/* Primary Color Override - Teal */
+.mat-primary {
+  --mdc-theme-primary: #0D9488 !important;
+  --mdc-theme-on-primary: #FFFFFF !important;
+  --mdc-theme-primary-container: #F0FDFA !important;
+  --mdc-theme-on-primary-container: #134E4A !important;
+}
+
+/* Secondary Color Override - Medical Blue */
+.mat-accent {
+  --mdc-theme-secondary: #3B82F6 !important;
+  --mdc-theme-on-secondary: #FFFFFF !important;
+  --mdc-theme-secondary-container: #EFF6FF !important;
+  --mdc-theme-on-secondary-container: #1E40AF !important;
+}
+
+/* Error/Warn Color Override */
+.mat-warn {
+  --mdc-theme-error: #EF4444 !important;
+  --mdc-theme-on-error: #FFFFFF !important;
+  --mdc-theme-error-container: #FEF2F2 !important;
+  --mdc-theme-on-error-container: #B91C1C !important;
+}
+
+/* Button Overrides */
+.mat-mdc-raised-button.mat-primary {
+  --mdc-protected-button-container-color: #0D9488 !important;
+  --mdc-protected-button-label-text-color: #FFFFFF !important;
+}
+
+.mat-mdc-raised-button.mat-accent {
+  --mdc-protected-button-container-color: #3B82F6 !important;
+  --mdc-protected-button-label-text-color: #FFFFFF !important;
+}
+
+/* FAB Button Overrides */
+.mat-mdc-fab.mat-primary {
+  --mdc-fab-container-color: #0D9488 !important;
+  --mdc-fab-icon-color: #FFFFFF !important;
+}
+
+/* Icon Button Overrides */
+.mat-mdc-icon-button.mat-primary {
+  --mdc-icon-button-icon-color: #0D9488 !important;
+}
+
+/* Chip Overrides */
+.mat-mdc-chip.mat-primary {
+  --mdc-chip-elevated-container-color: #F0FDFA !important;
+  --mdc-chip-elevated-label-text-color: #0F766E !important;
+}
+
+/* Tab Overrides */
+.mat-mdc-tab-group.mat-primary .mat-mdc-tab-header {
+  --mdc-tab-indicator-active-indicator-color: #0D9488 !important;
+  --mat-tab-header-active-label-text-color: #0D9488 !important;
+  --mat-tab-header-active-focus-label-text-color: #0D9488 !important;
+  --mat-tab-header-active-hover-label-text-color: #0D9488 !important;
+}
+
+/* Slider Overrides */
+.mat-mdc-slider.mat-primary {
+  --mdc-slider-active-track-color: #0D9488 !important;
+  --mdc-slider-handle-color: #0D9488 !important;
+  --mdc-slider-focus-handle-color: #0D9488 !important;
+  --mdc-slider-hover-handle-color: #0D9488 !important;
+  --mdc-slider-active-track-hover-color: #0F766E !important;
+}
+
+/* Switch Overrides */
+.mat-mdc-slide-toggle.mat-primary {
+  --mdc-switch-selected-track-color: #0D9488 !important;
+  --mdc-switch-selected-handle-color: #FFFFFF !important;
+  --mdc-switch-selected-hover-track-color: #0D9488 !important;
+  --mdc-switch-selected-focus-track-color: #0D9488 !important;
+  --mdc-switch-selected-pressed-track-color: #0D9488 !important;
+}
+
+/* Checkbox Overrides */
+.mat-mdc-checkbox.mat-primary {
+  --mdc-checkbox-selected-checkmark-color: #FFFFFF !important;
+  --mdc-checkbox-selected-icon-color: #0D9488 !important;
+  --mdc-checkbox-unselected-icon-color: #A1A1AA !important;
+  --mdc-checkbox-disabled-unselected-icon-color: #E4E4E7 !important;
+}
+
+/* Radio Button Overrides */
+.mat-mdc-radio-button.mat-primary {
+  --mdc-radio-selected-icon-color: #0D9488 !important;
+  --mdc-radio-unselected-icon-color: #A1A1AA !important;
+  --mdc-radio-disabled-selected-icon-color: #E4E4E7 !important;
+  --mdc-radio-disabled-unselected-icon-color: #E4E4E7 !important;
+}
+
+/* Progress Spinner Overrides */
+.mat-mdc-progress-spinner.mat-primary circle {
+  stroke: #0D9488 !important;
+}
+
+/* Progress Bar Overrides */
+.mat-mdc-progress-bar.mat-primary .mdc-linear-progress__bar-inner {
+  border-color: #0D9488 !important;
+}
+
+/* Snackbar Overrides */
+.mat-mdc-snack-bar-container.mat-primary {
+  --mdc-snackbar-container-color: #0D9488 !important;
+  --mdc-snackbar-supporting-text-color: #FFFFFF !important;
+}
+
+/* Tooltip Overrides */
+.mat-mdc-tooltip.mat-primary {
+  --mdc-plain-tooltip-container-color: #3F3F46 !important;
+  --mdc-plain-tooltip-supporting-text-color: #FFFFFF !important;
+}
+
+/* Card Override */
+.mat-mdc-card {
+  --mdc-elevated-card-container-color: #FFFFFF !important;
+}
+
+/* Dialog Override */
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: #FFFFFF !important;
+}
+
+/* Form Field Overrides */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: #E4E4E7 !important;
+  --mdc-outlined-text-field-hover-outline-color: #D4D4D8 !important;
+  --mdc-outlined-text-field-focus-outline-color: #0D9488 !important;
+}
+
+/* Select Panel Override */
+.mat-mdc-select-panel {
+  --mdc-menu-container-color: #FFFFFF !important;
+}
+
+/* List Override */
+.mat-mdc-list-item {
+  --mdc-list-list-item-one-line-container-height: 48px !important;
+}
+
+/* Sidenav Override */
+.mat-mdc-drawer {
+  --mdc-drawer-container-color: #FFFFFF !important;
+}
+
+/* Toolbar Override */
+.mat-mdc-toolbar {
+  --mdc-toolbar-container-color: #FFFFFF !important;
+  --mdc-toolbar-title-text-color: #18181B !important;
+}
+
+/* Expansion Panel Override */
+.mat-mdc-expansion-panel {
+  --mdc-expansion-panel-container-color: #FFFFFF !important;
+}
+
+/* Table Override */
+.mat-mdc-table {
+  --mdc-table-container-color: #FFFFFF !important;
+}
+
+/* Paginator Override */
+.mat-mdc-paginator {
+  --mdc-paginator-container-color: #FFFFFF !important;
+}
+

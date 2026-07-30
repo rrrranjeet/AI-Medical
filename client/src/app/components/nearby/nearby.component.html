@@ -1,0 +1,216 @@
+<div class="nearby-container">
+  <!-- Gradient Header with Animated Icon -->
+  <div class="nearby-header">
+    <div class="header-icon">
+      <span class="hospital-emoji">🏥</span>
+    </div>
+    <div class="header-text">
+      <h1>{{ 'nearby.title' | translate }}</h1>
+      <p class="subtitle">{{ 'nearby.subtitle' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>{{ 'nearby.loading' | translate }}</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="error && !loading">
+    <span class="error-emoji">⚠️</span>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="retry()">
+      <span>🔄</span>
+      {{ 'nearby.retry' | translate }}
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="nearby-content" *ngIf="!loading && !error">
+    <!-- Map Layer Toggle Buttons -->
+    <div class="map-controls">
+      <div class="layer-buttons">
+        <button 
+          [class.active]="currentMapType === 'default'"
+          (click)="switchMapType('default')"
+          class="layer-btn">
+          <span class="btn-icon">🗺️</span>
+          <span class="btn-text">Map</span>
+        </button>
+        <button 
+          [class.active]="currentMapType === 'satellite'"
+          (click)="switchMapType('satellite')"
+          class="layer-btn">
+          <span class="btn-icon">🛰️</span>
+          <span class="btn-text">Satellite</span>
+        </button>
+        <button 
+          [class.active]="currentMapType === 'terrain'"
+          (click)="switchMapType('terrain')"
+          class="layer-btn">
+          <span class="btn-icon">⛰️</span>
+          <span class="btn-text">Terrain</span>
+        </button>
+      </div>
+      
+      <!-- Radius Selector with Search Button -->
+      <div class="radius-selector">
+        <label>📍 {{ 'nearby.radius' | translate }}:</label>
+        <select [(ngModel)]="selectedRadius">
+          <option *ngFor="let option of radiusOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+        <button class="search-btn" (click)="onRadiusChange(selectedRadius)">
+          <span>🔍</span>
+          {{ 'nearby.search' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards with Gradients -->
+    <div class="stats-cards">
+      <div class="stat-card hospitals" [class.active]="selectedType === 'hospital'" (click)="selectType('hospital')">
+        <div class="stat-icon">🏥</div>
+        <div class="stat-info">
+          <span class="stat-count">{{ getCountByType('hospital') }}</span>
+          <span class="stat-label">Hospitals</span>
+        </div>
+      </div>
+      
+      <div class="stat-card clinics" [class.active]="selectedType === 'clinic'" (click)="selectType('clinic')">
+        <div class="stat-icon">🏥</div>
+        <div class="stat-info">
+          <span class="stat-count">{{ getCountByType('clinic') }}</span>
+          <span class="stat-label">Clinics</span>
+        </div>
+      </div>
+      
+      <div class="stat-card doctors" [class.active]="selectedType === 'doctor'" (click)="selectType('doctor')">
+        <div class="stat-icon">👨‍⚕️</div>
+        <div class="stat-info">
+          <span class="stat-count">{{ getCountByType('doctor') }}</span>
+          <span class="stat-label">Doctors</span>
+        </div>
+      </div>
+      
+      <div class="stat-card all" [class.active]="selectedType === 'all'" (click)="selectType('all')">
+        <div class="stat-icon">📍</div>
+        <div class="stat-info">
+          <span class="stat-count">{{ facilities.length }}</span>
+          <span class="stat-label">All</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Section with Floating Legend -->
+    <div class="map-section">
+      <div #mapContainer class="map-container"></div>
+      
+      <!-- Floating Legend -->
+      <div class="floating-legend">
+        <div class="legend-title">📍 Legend</div>
+        <div class="legend-item">
+          <span class="legend-dot user"></span>
+          <span>You</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot hospital"></span>
+          <span>🏥 Hospital</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot clinic"></span>
+          <span>🏥 Clinic</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot doctor"></span>
+          <span>👨‍⚕️ Doctor</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Facilities List -->
+    <div class="facilities-section">
+      <h2>
+        <span>📋</span>
+        {{ 'nearby.facilitiesList' | translate }}
+        <span class="facility-count">({{ filteredFacilities.length }})</span>
+      </h2>
+      
+      <div class="facilities-list" *ngIf="filteredFacilities.length > 0">
+        <div 
+          class="facility-card" 
+          *ngFor="let facility of filteredFacilities"
+          [class.hospital]="facility.type === 'hospital'"
+          [class.clinic]="facility.type === 'clinic'"
+          [class.doctor]="facility.type === 'doctor'"
+          (click)="centerOnFacility(facility)">
+          
+          <div class="facility-icon">
+            <span class="type-emoji">{{ getFacilityIcon(facility.type) }}</span>
+          </div>
+          
+          <div class="facility-info">
+            <div class="facility-header">
+              <h3>{{ facility.name }}</h3>
+              <span class="emergency-badge" *ngIf="facility.emergency">🚨 Emergency</span>
+            </div>
+            
+            <div class="facility-meta">
+              <span class="facility-type" [class]="facility.type" *ngIf="facility.type === 'hospital' || facility.type === 'clinic' || facility.type === 'doctor'">
+                {{ facility.type === 'hospital' ? '🏥 Hospital' : facility.type === 'clinic' ? '🏥 Clinic' : '👨‍⚕️ Doctor' }}
+              </span>
+              <span class="facility-distance">
+                <span>📏</span>
+                {{ formatDistance(facility.distance) }}
+              </span>
+              <span class="wheelchair-badge" *ngIf="facility.wheelchair" title="Wheelchair Accessible">♿</span>
+            </div>
+            
+            <p class="facility-address" *ngIf="facility.address">
+              <span>📍</span>
+              {{ facility.address }}
+            </p>
+            
+            <p class="facility-hours" *ngIf="facility.opening_hours">
+              <span>🕐</span>
+              {{ facility.opening_hours }}
+            </p>
+            
+            <div class="facility-contact">
+              <a *ngIf="facility.phone" [href]="'tel:' + facility.phone" class="phone-link" (click)="$event.stopPropagation()">
+                <span>📞</span>
+                {{ facility.phone }}
+              </a>
+              <a *ngIf="facility.website" [href]="facility.website" target="_blank" class="website-link" (click)="$event.stopPropagation()">
+                <span>🌐</span>
+                Website
+              </a>
+            </div>
+          </div>
+          
+          <div class="facility-actions">
+            <a 
+              [href]="'https://www.google.com/maps/dir/?api=1&destination=' + facility.latitude + ',' + facility.longitude"
+              target="_blank"
+              class="directions-btn"
+              (click)="$event.stopPropagation()">
+              <span>🧭</span>
+              Directions
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- No Results -->
+      <div class="no-results" *ngIf="filteredFacilities.length === 0">
+        <span class="no-results-emoji">🔍</span>
+        <p>{{ 'nearby.noResults' | translate }}</p>
+        <button class="reset-btn" (click)="selectType('all')">
+          Show All
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

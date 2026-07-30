@@ -1,0 +1,438 @@
+<div class="diagnosis-page">
+  
+  <!-- SYMPTOM SELECTION VIEW -->
+  <div *ngIf="!diagnosisResult" class="symptom-view">
+    
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-content">
+        <div class="header-icon">
+          <span class="custom-icon">medical_services</span>
+        </div>
+        <div class="header-text">
+          <h1>{{ 'diagnosis.aiMedicalDiagnosis' | translate }}</h1>
+          <p>{{ 'diagnosis.clinicalGradeAnalysis' | translate }}</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Symptom Selection Card -->
+    <section class="content-section">
+      <div class="section-card">
+        <div class="section-header-row">
+          <h2>{{ 'diagnosis.reportedSymptoms' | translate }}</h2>
+          <span class="symptom-count">{{ selectedSymptoms.length }} {{ 'diagnosis.symptomsSelected' | translate }}</span>
+        </div>
+
+        <div class="symptom-categories">
+          <!-- General Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">🩺</span>
+              {{ 'diagnosis.symptomCategories.general' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('General')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Respiratory Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">🌬️</span>
+              {{ 'diagnosis.symptomCategories.respiratory' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Respiratory')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Cardiovascular Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">❤️</span>
+              {{ 'diagnosis.symptomCategories.cardiovascular' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Cardiovascular')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Gastrointestinal Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">🍽️</span>
+              {{ 'diagnosis.symptomCategories.gastrointestinal' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Gastrointestinal')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Neurological Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">🧠</span>
+              {{ 'diagnosis.symptomCategories.neurological' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Neurological')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Skin Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">✨</span>
+              {{ 'diagnosis.symptomCategories.skin' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Skin')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Eye Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">👁️</span>
+              {{ 'diagnosis.symptomCategories.eye' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Eye')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Ear Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">👂</span>
+              {{ 'diagnosis.symptomCategories.ear' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Ear')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Urinary Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">🚰</span>
+              {{ 'diagnosis.symptomCategories.urinary' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Urinary')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Reproductive Symptoms -->
+          <div class="category-group">
+            <h3 class="category-title">
+              <span class="category-icon">♀️</span>
+              {{ 'diagnosis.symptomCategories.reproductive' | translate }}
+            </h3>
+            <div class="symptom-grid">
+              <label *ngFor="let symptom of getSymptomsByCategory('Reproductive')" class="symptom-option">
+                <input type="checkbox" [checked]="selectedSymptoms.includes(symptom)" (change)="toggleSymptom(symptom, $event)">
+                <span class="checkbox-custom"></span>
+                <span class="symptom-icon">{{ getSymptomIcon(symptom) }}</span>
+                <span class="symptom-label">{{ getTranslationKey(symptom) | translate }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Summary -->
+        <div *ngIf="selectedSymptoms.length > 0" class="selected-summary">
+          <div class="selected-chips">
+            <span *ngFor="let symptom of selectedSymptoms" class="symptom-chip">
+              <span class="chip-icon">{{ getSymptomIcon(symptom) }}</span>
+              {{ getTranslationKey(symptom) | translate }}
+              <button type="button" class="chip-remove" (click)="removeSymptom(symptom)">
+                <span class="custom-icon-small">close</span>
+              </button>
+            </span>
+          </div>
+          <div class="selected-actions">
+            <button class="btn-text" (click)="clearAllSymptoms()">{{ 'diagnosis.clearAll' | translate }}</button>
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+          <button class="btn-primary btn-lg" (click)="getDiagnosis()" [disabled]="selectedSymptoms.length === 0 || loading">
+            <span *ngIf="loading" class="spinner-sm"></span>
+            <span *ngIf="!loading">
+              <span class="btn-icon">📋</span>
+              {{ 'diagnosis.generateClinicalReport' | translate }}
+            </span>
+            <span *ngIf="loading">{{ 'diagnosis.analyzing' | translate }}</span>
+          </button>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="loading-overlay">
+          <div class="loading-card">
+            <div class="analysis-animation">
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring delay-1"></div>
+              <div class="pulse-ring delay-2"></div>
+              <span class="custom-icon-xl">smart_toy</span>
+            </div>
+            <h3>{{ 'diagnosis.aiAnalysisProgress' | translate }}</h3>
+            <p>{{ 'diagnosis.processingSymptoms' | translate:{count: selectedSymptoms.length} }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DIAGNOSIS RESULTS VIEW -->
+  <div *ngIf="diagnosisResult" class="results-view">
+    
+    <!-- AI VERDICT HEADER -->
+    <header class="clinical-report-header">
+      <div class="report-document">
+        <!-- Report Seal -->
+        <div class="report-seal">
+          <span class="seal-icon custom-icon">verified</span>
+          <span class="seal-text">{{ 'diagnosis.aiVerified' | translate }}</span>
+        </div>
+        
+        <!-- Report Title -->
+        <div class="report-title-block">
+          <h1>{{ 'diagnosis.clinicalDiagnosisReport' | translate }}</h1>
+          <p class="report-subtitle">{{ 'diagnosis.aiAssistedAnalysis' | translate }}</p>
+        </div>
+        
+        <!-- Report Metadata -->
+        <div class="report-meta">
+          <div class="meta-item">
+            <span class="meta-label">{{ 'diagnosis.reportId' | translate }}</span>
+            <span class="meta-value">DX-{{ now | date:'yyyyMMdd' }}-{{ now | date:'HHmmss' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">{{ 'diagnosis.analysisDate' | translate }}</span>
+            <span class="meta-value">{{ now | date:'MMM d, y' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">{{ 'diagnosis.symptomsAnalyzed' | translate }}</span>
+            <span class="meta-value">{{ selectedSymptoms.length }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- EXECUTIVE SUMMARY -->
+      <div class="executive-summary">
+        <div class="summary-metric">
+          <div class="metric-indicator risk-indicator">
+            <span class="metric-icon custom-icon">{{ getRiskIcon() }}</span>
+            <div class="metric-status">
+              <span class="status-label">{{ 'diagnosis.riskClassification' | translate }}</span>
+              <span class="status-value risk-{{ overallRisk }}">{{ overallRisk | titlecase }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="summary-metric">
+          <div class="metric-indicator confidence-indicator">
+            <span class="metric-icon custom-icon">psychology</span>
+            <div class="metric-status">
+              <span class="status-label">{{ 'diagnosis.aiConfidence' | translate }}</span>
+              <div class="confidence-meter">
+                <div class="confidence-track">
+                  <div class="confidence-fill" [style.width.%]="getConfidencePercent()"></div>
+                </div>
+                <span class="confidence-value">{{ getConfidencePercent() }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="summary-metric">
+          <div class="metric-indicator">
+            <span class="metric-icon custom-icon">assignment</span>
+            <div class="metric-status">
+              <span class="status-label">{{ 'diagnosis.conditionsFound' | translate }}</span>
+              <span class="status-value">{{ ($any(diagnosisResult)?.conditions || []).length }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Report Navigation -->
+    <nav class="report-nav">
+      <button class="nav-item active">
+        <span class="custom-icon-small">description</span>
+        <span>{{ 'diagnosis.fullReport' | translate }}</span>
+      </button>
+      <button class="nav-item" (click)="resetDiagnosis()">
+        <span class="custom-icon-small">add_circle</span>
+        <span>{{ 'diagnosis.newAnalysis' | translate }}</span>
+      </button>
+    </nav>
+
+    <!-- POSSIBLE CONDITIONS -->
+    <section class="report-section">
+      <div class="section-header">
+        <h2 class="section-title">{{ 'diagnosis.diagnosticFindings' | translate }}</h2>
+        <p class="section-desc">{{ 'diagnosis.conditionsRankedByProbability' | translate }}</p>
+      </div>
+      
+      <div class="conditions-list">
+        <div *ngFor="let condition of $any(diagnosisResult)?.conditions || []; let i = index" class="condition-report">
+          <!-- Condition Header -->
+          <div class="finding-header">
+            <div class="finding-title">
+              <span class="finding-name">{{ condition?.name || 'Unknown Condition' }}</span>
+              <span class="finding-badge" [class]="'risk-' + (condition?.severity || 'low')">{{ (condition?.severity || 'low') | titlecase }} Risk</span>
+            </div>
+            <div class="probability-display">
+              <span class="probability-value">{{ condition?.probability || 0 }}<small>%</small></span>
+              <span class="probability-label">{{ 'diagnosis.probabilityMatch' | translate }}</span>
+            </div>
+          </div>
+
+          <!-- Probability Visualization -->
+          <div class="probability-visual">
+            <div class="probability-bar">
+              <div class="probability-fill" [style.width.%]="condition?.probability || 0" [class]="'fill-' + (condition?.severity || 'low')"></div>
+            </div>
+            <div class="probability-scale">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <!-- Clinical Description -->
+          <div class="clinical-description">
+            <h4>{{ 'diagnosis.clinicalOverview' | translate }}</h4>
+            <p>{{ condition?.description || 'No description available.' }}</p>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="clinical-protocol">
+            <h4 class="protocol-header">
+              <span class="custom-icon-small">medical_services</span>
+              {{ 'diagnosis.recommendedClinicalActions' | translate }}
+            </h4>
+            <ol class="protocol-list">
+              <li *ngFor="let rec of condition?.recommendations || []">{{ rec }}</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- No Results Fallback -->
+    <div *ngIf="diagnosisResult && !$any(diagnosisResult)?.conditions?.length">
+      <div class="no-results-fallback">
+        <span class="custom-icon">info</span>
+        <p>No diagnosis results found.</p>
+      </div>
+    </div>
+
+    <!-- MEDICAL ADVISORY -->
+    <section *ngIf="medicalAdvice && medicalAdvice.length > 0" class="report-section">
+      <div class="section-header">
+        <h2 class="section-title">{{ 'diagnosis.physicianAdvisory' | translate }}</h2>
+        <p class="section-desc">{{ 'diagnosis.clinicalGuidance' | translate }}</p>
+      </div>
+      
+      <div class="advisory-panel">
+        <div *ngFor="let advice of medicalAdvice" class="advisory-card">
+          <div class="advisory-meta">
+            <span class="advisory-type">{{ advice.type }}</span>
+            <span class="advisory-priority" [class]="'priority-' + advice.priority">{{ advice.priority | titlecase }}</span>
+          </div>
+          <div class="advisory-message">
+            <p>{{ advice.message }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLINICAL ACTIONS -->
+    <section class="clinical-actions">
+      <h3 class="actions-header">{{ 'diagnosis.reportActions' | translate }}</h3>
+      <div class="action-row">
+        <button class="clinical-action primary-action" (click)="saveDiagnosis()" [disabled]="saving">
+          <div class="action-icon-wrap">
+            <span class="custom-icon">folder_special</span>
+          </div>
+          <div class="action-text">
+            <span class="action-title">{{ 'diagnosis.saveToMedicalHistory' | translate }}</span>
+            <span class="action-desc">{{ 'diagnosis.storePermanently' | translate }}</span>
+          </div>
+          <span *ngIf="saving" class="spinner-sm"></span>
+        </button>
+        
+        <button class="clinical-action secondary-action" (click)="copySummary()">
+          <div class="action-icon-wrap">
+            <span class="custom-icon">content_copy</span>
+          </div>
+          <div class="action-text">
+            <span class="action-title">{{ 'diagnosis.copyClinicalSummary' | translate }}</span>
+            <span class="action-desc">{{ 'diagnosis.exportSummary' | translate }}</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="report-footer">
+      <div class="footer-content">
+        <span class="disclaimer-icon custom-icon-small">info</span>
+        <p>{{ 'diagnosis.disclaimer' | translate }}</p>
+      </div>
+    </footer>
+  </div>
+</div>
